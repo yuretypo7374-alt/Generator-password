@@ -25,12 +25,17 @@ jobs:
       run: |
         yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses
 
-    # ПРИНУДИТЕЛЬНАЯ УСТАНОВКА И СОЗДАНИЕ ЯРЛЫКА
-    - name: Force install Build-Tools and fix Aidl
+    # ЖЕСТКАЯ УСТАНОВКА ВЕРСИЙ И ЯРЛЫКОВ
+    - name: Force install and link Build-Tools
       run: |
+        # Скачиваем нужные версии
         yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platforms;android-33"
+        # Создаем папку, которую хочет Buildozer, и кидаем туда aidl
         mkdir -p ${ANDROID_HOME}/build-tools/38.0.0rc1
         ln -sf ${ANDROID_HOME}/build-tools/35.0.0/aidl ${ANDROID_HOME}/build-tools/38.0.0rc1/aidl
+        # На всякий случай создаем ярлык на всю папку 35.0.0 как 38.0.0rc1
+        rm -rf ${ANDROID_HOME}/build-tools/38.0.0rc1
+        ln -sfn ${ANDROID_HOME}/build-tools/35.0.0 ${ANDROID_HOME}/build-tools/38.0.0rc1
 
     - name: Build with Buildozer
       run: |
