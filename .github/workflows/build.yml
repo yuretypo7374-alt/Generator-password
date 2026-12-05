@@ -7,40 +7,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    container:
+      image: kivy/buildozer:latest
+    
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.10'
-        
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential
-        pip3 install --user --upgrade buildozer cython virtualenv
-
-    - name: Accept Android Licenses
-      run: |
-        yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses
-
-    # ЖЕСТКАЯ УСТАНОВКА ВЕРСИЙ И ЯРЛЫКОВ
-    - name: Force install and link Build-Tools
-      run: |
-        # Скачиваем нужные версии
-        yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platforms;android-33"
-        # Создаем папку, которую хочет Buildozer, и кидаем туда aidl
-        mkdir -p ${ANDROID_HOME}/build-tools/38.0.0rc1
-        ln -sf ${ANDROID_HOME}/build-tools/35.0.0/aidl ${ANDROID_HOME}/build-tools/38.0.0rc1/aidl
-        # На всякий случай создаем ярлык на всю папку 35.0.0 как 38.0.0rc1
-        rm -rf ${ANDROID_HOME}/build-tools/38.0.0rc1
-        ln -sfn ${ANDROID_HOME}/build-tools/35.0.0 ${ANDROID_HOME}/build-tools/38.0.0rc1
-
     - name: Build with Buildozer
       run: |
-        export PATH=$PATH:~/.local/bin
-        yes | buildozer -v android debug 2>&1 | tee build.log
+        yes | buildozer -v android debug
         
     - name: Upload APK
       uses: actions/upload-artifact@v4
