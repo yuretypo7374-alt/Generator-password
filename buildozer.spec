@@ -17,4 +17,3 @@ android.archs = arm64-v8a
 android.build_tools_version = 35.0.0
 android.api = 33
 android.minapi = 21
-android.ndk = 25b
