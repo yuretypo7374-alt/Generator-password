@@ -11,7 +11,6 @@ android.accept_sdk_license = True
 android.archs = arm64-v8a
 android.api = 33
 android.minapi = 21
-android.build_tools_version = 35.0.0
 
 [buildozer]
 log_level = 2
