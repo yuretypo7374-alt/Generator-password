@@ -1,9 +1,10 @@
 import sqlite3
 import os
 from datetime import datetime
+from kivy.app import App
 
-# Точный путь к папке, где лежит main.py
-DB_PATH = "/storage/emulated/0/Download/Telegram/passwords.db"
+# Правильный путь для Android (сохраняет базу в папку приложения)
+DB_PATH = os.path.join(App.get_running_app().user_data_dir, "passwords.db")
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
