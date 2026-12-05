@@ -13,3 +13,5 @@ android.accept_sdk_license = True
 log_level = 2
 warn_on_root = 1
 android.accept_sdk_license = True
+android.archs = arm64-v8a
+android.build_tools_version = 35.0.0
