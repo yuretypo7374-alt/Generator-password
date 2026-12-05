@@ -19,21 +19,25 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential
-        pip3 install --user --upgrade buildozer cython
-        
+        pip3 install --user --upgrade buildozer cython virtualenv
+
+    - name: Accept Android Licenses
+      run: |
+        yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses
+
+    # ПРИНУДИТЕЛЬНАЯ УСТАНОВКА И СОЗДАНИЕ ЯРЛЫКА
+    - name: Force install Build-Tools and fix Aidl
+      run: |
+        yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platforms;android-33"
+        mkdir -p ${ANDROID_HOME}/build-tools/38.0.0rc1
+        ln -sf ${ANDROID_HOME}/build-tools/35.0.0/aidl ${ANDROID_HOME}/build-tools/38.0.0rc1/aidl
+
     - name: Build with Buildozer
       run: |
         export PATH=$PATH:~/.local/bin
         yes | buildozer -v android debug 2>&1 | tee build.log
         
     - name: Upload APK
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-logs
-        path: build.log
-        
-    - name: Upload APK File
       uses: actions/upload-artifact@v4
       with:
         name: package
