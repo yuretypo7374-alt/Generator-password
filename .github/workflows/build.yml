@@ -18,23 +18,22 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y \
-          git zip unzip openjdk-17-jdk python3-pip \
-          autoconf libtool pkg-config zlib1g-dev \
-          libncurses5-dev libncursesw5-dev \
-          cmake libffi-dev libssl-dev build-essential
+        sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential
         pip3 install --user --upgrade buildozer cython
-
-    - name: Install Android SDK build-tools
-      run: |
-        yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "build-tools;29.0.0" > /dev/null 2>&1 || true
         
     - name: Build with Buildozer
       run: |
         export PATH=$PATH:~/.local/bin
-        yes | buildozer -v android debug
+        yes | buildozer -v android debug 2>&1 | tee build.log
         
     - name: Upload APK
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-logs
+        path: build.log
+        
+    - name: Upload APK File
       uses: actions/upload-artifact@v4
       with:
         name: package
